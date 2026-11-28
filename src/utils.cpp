@@ -574,28 +574,13 @@ bool DrawScriptParagraph(Script* script, int paragraphIndex, Rectangle textBox, 
 	if (codepointIndex >= numCodepoints)
 	{
 		// Draw advance triangle.
-		#if 0
-		Font font = fonts[REGULAR];
-		int index = GetGlyphIndex(font, '\x7F');
-		float width = GetAdvance(font, fontSize, index);
-		x += 3; // padding
-
-		// Break the line if it's too long.
-		if (x + width > maxX)
+		if (CurrentScript)
 		{
-			x = textBox.x;
-			y += GetLineHeight(font, fontSize);
+			x = textBox.x + textBox.width - 12;
+			y = textBox.y + textBox.height - 8;
+			DrawTextCodepoint(script->font, '\x7F', { x + 1, y + 1 }, fontSize, shadowColor);
+			DrawTextCodepoint(script->font, '\x7F', { x, y }, fontSize, color);
 		}
-
-		DrawTextCodepoint(font, '\x7F', { x + 1, y + 1 }, fontSize, shadowColor);
-		DrawTextCodepoint(font, '\x7F', { x, y }, fontSize, color);
-		#else
-		x = textBox.x + textBox.width - 12;
-		y = textBox.y + textBox.height - 8;
-		DrawTextCodepoint(script->font, '\x7F', { x + 1, y + 1 }, fontSize, shadowColor);
-		DrawTextCodepoint(script->font, '\x7F', { x, y }, fontSize, color);
-		#endif
-
 		return true;
 	}
 	else return false;

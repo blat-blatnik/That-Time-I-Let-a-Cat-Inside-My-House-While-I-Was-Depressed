@@ -78,4 +78,4 @@ You cover him with a woolly quilt and scratch under his chin before getting up t
 Goodnight, buddy, I'm heading to bed. You'll be alright on your own?
 
 [Pizza]
-{sound s5-meow.ogg 0.45 0.9}Meow!{music 3-darkncozy.ogg}{setprogress 6}
+{sound s5-meow.ogg 0.45 0.9}Meow!{setprogress 6}

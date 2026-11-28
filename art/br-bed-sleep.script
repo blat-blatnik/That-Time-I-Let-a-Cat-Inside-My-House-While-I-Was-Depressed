@@ -1,7 +1,7 @@
 [Narrator]
-As you lie in bed, you are stirred awake by an ocean of murmurs.{music 5-tension.ogg}
+As you lie in bed, you are stirred awake by an ocean of murmurs.
 
-The sound swallows you whole and pulls you under.
+{music 5-tension.ogg}The sound swallows you whole and pulls you under.
 
 You didn't really think you could get away from us that easily?
 
@@ -116,7 +116,7 @@ Hmm, seems like someone's been eating well, huh?
 The woman rises to meet your gaze, dusting off her knees with a grateful smile.
 
 [Jet]
-I... had no idea he was yours... didn’t even know you had a cat, if I did I would hav–
+I... had no idea he was yours... didn't even know you had a cat, if I did I would hav-
 
 [Lady]
 Oh, no no no, don't apologize; please, if anything, I should be thanking you for taking care of my baby. 
@@ -150,7 +150,7 @@ Whoa, he usually hates new people. Must really like you!
 [Lady]
 You're not too great at small talk, huh?
 
-[Pizza]
+[Jet]
 Not really...
 
 [Lady]

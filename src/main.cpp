@@ -42,7 +42,7 @@ GameState gameState{// (oualid) idk how to pass variable to emscripting's loop :
 
 // Slideshow stuff
 
-Slideshow* CurrentSlideshow = nullptr; // &IntroSlideshow;
+Slideshow* CurrentSlideshow = nullptr; //&IntroSlideshow;
 int CurrentSlideIndex = 0;
 float CurrentSlideAlpha;
 float CurrentSlideAlphaIncrement = +1.5f;
@@ -62,7 +62,7 @@ bool IsInteractButtonPressed()
 
 // Dialog script stuff
 
-Script* CurrentScript = nullptr; // &IntroScript;
+Script* CurrentScript = nullptr;//&IntroScript;
 int ScriptParagraphIndex ;
 float ScriptParagraphTime;
 
@@ -680,16 +680,34 @@ void GameLoop()
 			{
 				static const uint32_t HACKY_TILES[] =
 				{
-					58, 59, 60, // couch large
+					58, 59, 60, 74, 75, 76, // couch large
 					119, 120, // couch small
 					57, 41,//lamp
-					157, 158, 159, // tv
-					170, 200, 204,// dinning chairs
+					157, 158, 159, 173, 174, 175, // tv
+					170, 186, 200, 216, 204, 220, 233, 249, // dinning chairs
 				};
 				for (int i = 0; i < arrLength(HACKY_TILES); i++)
 					if (HACKY_TILES[i] == tileid)
 						return true;
 				return false;
+			};
+			auto DrawCatUwU = []()
+			{
+				if (gameState.progress >= GameProgress_GotCat && strcmp(currentLevelName, "livingroom.level") == 0)
+				{
+					float offset = 0;
+					if (gameState.progress >= GameProgress_DeliveredTowel)
+					{
+						offset = 32.f;
+					}
+					if (gameState.progress >= GameProgress_DeliveredTuna)
+					{
+						offset = 64.f;
+					}
+					Rectangle sourceRect = { offset, 0.f, 32.f, 32.f };
+					Rectangle destinationRect = { 16.5f * 16, 6.3f * 16.f, 32.f, 32.f };
+					DrawTexturePro(CatSpritesheet, sourceRect, destinationRect, {}, 0, WHITE);
+				}
 			};
 
 			// Draw level.
@@ -714,27 +732,12 @@ void GameLoop()
 				}
 			}
 
-			// Draw cat uwu
-			{
-				if (gameState.progress>= GameProgress_GotCat&& strcmp(currentLevelName,"livingroom.level")==0)
-				{
-					float offset= 0;
-					if (gameState.progress>= GameProgress_DeliveredTowel)
-					{
-						offset = 32.f;
-					}
-					if (gameState.progress> GameProgress_DeliveredTuna)
-					{
-						offset = 64.f;
-					}
-					Rectangle sourceRect = { offset, 0.f, 32.f, 32.f };
-					Rectangle destinationRect = {16.5f*16 , 6.3f*16.f, 32.f, 32.f };
-					DrawTexturePro(CatSpritesheet, sourceRect, destinationRect, {}, 0, WHITE);
-				}
-			}
+			// Draw cat before player.
+			Player player = gameState.player;
+			if (player.position.y + 2*16 >= 128)
+				DrawCatUwU();
 
 			// Draw player.
-			Player player = gameState.player;
 			{
 				// Figure out which animation frames to use.
 				int minFrame = 0;
@@ -816,6 +819,10 @@ void GameLoop()
 					}
 				}
 			}
+
+			// Draw cat after player
+			if (player.position.y + 2 * 16 < 128)
+				DrawCatUwU();
 
 			// Draw attack hitbox for debug purposes.
 			#if DEV_MODE
@@ -901,29 +908,33 @@ void GameLoop()
 			// Update and render slideshow.
 			if (CurrentSlideshow)
 			{
-				static bool backgroundChanged = true;
 				DrawRectangle(0, 0, FIXED_WIDTH, FIXED_HEIGHT, BLACK);
 
 				CurrentSlideAlpha += GetFrameTime() * CurrentSlideAlphaIncrement;
 				CurrentSlideAlpha = Clamp(CurrentSlideAlpha, 0, 1);
 
 				float fadeAlpha = floorf(CurrentSlideAlpha * 6) / 6; // Quantize
-				Color fadeTint = backgroundChanged ? ColorAlpha(WHITE, fadeAlpha): WHITE;
+				Color fadeTint = ColorAlpha(WHITE, fadeAlpha);
 				Color textColor = ColorAlpha({ 209, 191, 176 }, fadeAlpha);
-
-				// Draw the slide picture.
 				Slide slide = CurrentSlideshow->slides[CurrentSlideIndex];
-				static int32_t lastSlideIndex = CurrentSlideIndex;
-				static uint32_t lastImageIndex = slide.frames[0].id;
-				if (lastSlideIndex != CurrentSlideIndex)
-				{
-					lastSlideIndex = CurrentSlideIndex;
-					backgroundChanged = lastImageIndex != slide.frames[0].id;
-					lastImageIndex = slide.frames[0].id;
-				}
-				
-				
 				Texture frame = slide.frames[0];
+
+				// Don't fade if the picture didn't change.
+				if (CurrentSlideAlpha < 1)
+				{
+					bool nextSlideIsTheSame =
+						CurrentSlideAlphaIncrement < 0 and
+						CurrentSlideIndex + 1 < CurrentSlideshow->slides.count and
+						CurrentSlideshow->slides[CurrentSlideIndex + 1].frames[0].id == frame.id;
+					bool prevSlideIsTheSame =
+						CurrentSlideAlphaIncrement > 0 and
+						CurrentSlideIndex > 0 and
+						CurrentSlideshow->slides[CurrentSlideIndex - 1].frames[0].id == frame.id;
+					if (nextSlideIsTheSame or prevSlideIsTheSame)
+						fadeTint = WHITE;
+				}
+
+				// Draw the slide picture.				
 				int padX = (FIXED_WIDTH - frame.width) / 2;
 				int padY = (FIXED_HEIGHT - frame.height) / 2;
 				DrawTexture(frame, padX, padY, fadeTint);
@@ -982,23 +993,27 @@ void GameLoop()
 
 				ScriptParagraphTime += GetFrameTime();
 				float time = 30 * ScriptParagraphTime;
-				const char* expression = GetScriptExpression(*CurrentScript, ScriptParagraphIndex, time);
 
-				const Color SPEAKER_COLOR = {122, 156, 150, 255};
-				const Color TEXT_COLOR = {209, 191, 176, 255};
-				const Rectangle TEXT_AREA = {160, 220, 222, 46};
-
-				DrawTexture(DialogBoxTexture, 92, 198, WHITE);
-
-				const char* characterPortraitName = TextFormat("%s-%s.png", speaker, expression);
-				Texture characterPortrait = GetTexture(characterPortraitName);
-				DrawTextureCentered(characterPortrait, 125, 236, WHITE);
-
-				DrawTextEx(Arial8Font, speaker, {160 + 1, 205 + 1}, 13, 0, ColorLerp(SPEAKER_COLOR, BLACK, 0.8f));
-				DrawTextEx(Arial8Font, speaker, {160, 205}, 13, 0, SPEAKER_COLOR);
-				bool doneWithScriptParagraph = DrawScriptParagraph(CurrentScript, ScriptParagraphIndex, TEXT_AREA, 7, TEXT_COLOR, ColorLerp(TEXT_COLOR, BLACK, 0.8f), time);
+				const Color SPEAKER_COLOR = { 122, 156, 150, 255 };
+				const Color TEXT_COLOR = { 209, 191, 176, 255 };
+				const Color TEXT_SHADOW_COLOR = ColorLerp(TEXT_COLOR, BLACK, 0.8f);
+				const Rectangle TEXT_AREA = { 160, 220, 222, 46 };
+				
+				bool doneWithScriptParagraph = DrawScriptParagraph(CurrentScript, ScriptParagraphIndex, TEXT_AREA, 7, TEXT_COLOR, TEXT_SHADOW_COLOR, time);
 				if (CurrentScript) // Check again because "{end}" command can set CurrentScript to null.
 				{
+					DrawTexture(DialogBoxTexture, 92, 198, WHITE);
+
+					const char* expression = GetScriptExpression(*CurrentScript, ScriptParagraphIndex, time);
+					const char* characterPortraitName = TextFormat("%s-%s.png", speaker, expression);
+					Texture characterPortrait = GetTexture(characterPortraitName);
+					DrawTextureCentered(characterPortrait, 125, 236, WHITE);
+
+					DrawTextEx(Arial8Font, speaker, { 160 + 1, 205 + 1 }, 13, 0, ColorLerp(SPEAKER_COLOR, BLACK, 0.8f));
+					DrawTextEx(Arial8Font, speaker, { 160, 205 }, 13, 0, SPEAKER_COLOR);
+
+					DrawScriptParagraph(CurrentScript, ScriptParagraphIndex, TEXT_AREA, 7, TEXT_COLOR, TEXT_SHADOW_COLOR, time);
+
 					bool advance = interactInput and mode == Mode_Normal;
 					if (advance)
 					{
