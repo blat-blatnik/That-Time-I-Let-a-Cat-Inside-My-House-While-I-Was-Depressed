@@ -17,15 +17,15 @@ typedef uint32_t GridTile;
 
 enum GameProgress
 {
-	GameProgress_JustWokeUp     = 0, //
-	GameProgress_BrushedTeeth   = 1, // ================ no cat on couch
-	GameProgress_GotCat         = 2, //
-	GameProgress_HaveTowel      = 3, // ================ normal cat
-	GameProgress_DeliveredTowel = 4, //
-	GameProgress_HaveTuna       = 5, // 
-	GameProgress_DeliveredTuna  = 6, // 
-	GameProgress_GoSleep        = 7, // ================ cat wrapped in blanket with tuna can
-	GameProgress_SecondDay      = 8, // ================ also same as above, I think?
+	GameProgress_JustWokeUp     = 0,
+	GameProgress_BrushedTeeth   = 1,
+	GameProgress_GotCat         = 2,
+	GameProgress_HaveTowel      = 3,
+	GameProgress_DeliveredTowel = 4,
+	GameProgress_HaveTuna       = 5,
+	GameProgress_DeliveredTuna  = 6,
+	GameProgress_GoSleep        = 7,
+	GameProgress_SecondDay      = 8,
 	GameProgress_EnumCount
 };
 
@@ -197,7 +197,7 @@ static bool loadLevel(const char* fileName, GameState* gameState)
 
 				// Enemies only appear after you get the cat.
 				gameState->numGhosts =0;
-				if (gameState->progress >= GameProgress_GotCat)
+				if (gameState->progress >= GameProgress_GotCat and gameState->progress < GameProgress_SecondDay)
 				{
 					for (uint32_t i = 0; i < arrLength(Level::ghostPositions); i++)
 					{

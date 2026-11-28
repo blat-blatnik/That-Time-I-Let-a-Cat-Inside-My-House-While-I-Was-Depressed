@@ -715,8 +715,13 @@ void GameLoop()
 					{
 						offset = 64.f;
 					}
-					Rectangle sourceRect = { offset, 0.f, 32.f, 32.f };
 					Rectangle destinationRect = { 16.5f * 16, 6.3f * 16.f, 32.f, 32.f };
+					if (gameState.progress >= GameProgress_SecondDay)
+					{
+						offset = 0;
+						destinationRect = { 10.6f * 16, 12.5f * 16.f, 32.f, 32.f };
+					}
+					Rectangle sourceRect = { offset, 0.f, 32.f, 32.f };
 					DrawTexturePro(CatSpritesheet, sourceRect, destinationRect, {}, 0, WHITE);
 				}
 			};
