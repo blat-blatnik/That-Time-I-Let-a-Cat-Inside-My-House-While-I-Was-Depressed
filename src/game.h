@@ -194,16 +194,20 @@ static bool loadLevel(const char* fileName, GameState* gameState)
 				level->grid.tiles = (GridTile*)(data + sizeof(Level));
 				gameState->level = *level;
 				gameState->player.position = gameState->level.startingPosition;
+
+				// Enemies only appear after you get the cat.
 				gameState->numGhosts =0;
-				for (uint32_t i = 0; i < arrLength(Level::ghostPositions);i++)
+				if (gameState->progress >= GameProgress_GotCat)
 				{
-				if (Vector2LengthSqr(level->ghostPositions[i])!=0.f)
-				{
-					gameState->ghosts[i]=Ghost{};
-					gameState->ghosts[i].position = level->ghostPositions[i];
-					gameState->numGhosts++;
-				}
-					
+					for (uint32_t i = 0; i < arrLength(Level::ghostPositions); i++)
+					{
+						if (Vector2LengthSqr(level->ghostPositions[i]) != 0.f)
+						{
+							gameState->ghosts[i] = Ghost{};
+							gameState->ghosts[i].position = level->ghostPositions[i];
+							gameState->numGhosts++;
+						}
+					}
 				}
 			}
 			else
