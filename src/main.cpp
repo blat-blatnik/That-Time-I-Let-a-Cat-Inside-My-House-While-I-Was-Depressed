@@ -718,6 +718,7 @@ void GameLoop()
 					Rectangle destinationRect = { 16.5f * 16, 6.3f * 16.f, 32.f, 32.f };
 					if (gameState.progress >= GameProgress_SecondDay)
 					{
+						// Cat "pawing" at the front door.
 						offset = 0;
 						destinationRect = { 10.6f * 16, 12.5f * 16.f, 32.f, 32.f };
 					}

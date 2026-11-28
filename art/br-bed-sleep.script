@@ -5,16 +5,8 @@ As you lie in bed, you are stirred awake by an ocean of murmurs.
 
 You didn't really think you could get away from us that easily?
 
-Your eyes snap open to the sight of monstrous faces in the shadows.
-
-They grow more vivid and grotesque by the second.
-
-They gather all around your bed.
-
-They reach out to suffocate you.
-
 [Pizza]
-MIAU!{slideshow bedroom.slideshow}
+{slideshow bedroom.slideshow}MIAU!{sound s5-meow.ogg 1.0 1.0}
 
 [Narrator]
 {music 6-goodmorning.ogg}Over the next week, the two of you remain inseparable.
