@@ -6,6 +6,7 @@
 	/* X(variable_name, filepath) */\
 	X(Tilemap, "tilemap.png")\
 	X(DialogBoxTexture, "dialog-box.png")\
+	X(DialogBoxNoPortraitTexture, "dialog-box-no-portrait.png")\
 	X(PlayerSpritesheet, "player.png")\
 	X(HealthbarSpritesheet, "healthbar.png")\
 	X(GhostSpritesheet, "ghost.png")\

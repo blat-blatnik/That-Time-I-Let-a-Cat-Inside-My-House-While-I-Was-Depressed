@@ -997,6 +997,7 @@ void GameLoop()
 				float time = 30 * ScriptParagraphTime;
 
 				const Color SPEAKER_COLOR = { 122, 156, 150, 255 };
+				const Color SPEAKER_SHADOW_COLOR = ColorLerp(SPEAKER_COLOR, BLACK, 0.8f);
 				const Color TEXT_COLOR = { 209, 191, 176, 255 };
 				const Color TEXT_SHADOW_COLOR = ColorLerp(TEXT_COLOR, BLACK, 0.8f);
 				const Rectangle TEXT_AREA = { 160, 220, 222, 46 };
@@ -1004,17 +1005,15 @@ void GameLoop()
 				bool doneWithScriptParagraph = DrawScriptParagraph(CurrentScript, ScriptParagraphIndex, TEXT_AREA, 7, TEXT_COLOR, TEXT_SHADOW_COLOR, time);
 				if (CurrentScript) // Check again because "{end}" command can set CurrentScript to null.
 				{
-					DrawTexture(DialogBoxTexture, 92, 198, WHITE);
-
 					const char* expression = GetScriptExpression(*CurrentScript, ScriptParagraphIndex, time);
 					const char* characterPortraitName = TextFormat("%s-%s.png", speaker, expression);
 					Texture characterPortrait = GetTexture(characterPortraitName);
+
+					DrawTexture(characterPortrait.id != 0 ? DialogBoxTexture : DialogBoxNoPortraitTexture, 92, 198, WHITE);
 					DrawTextureCentered(characterPortrait, 125, 236, WHITE);
-
-					DrawTextEx(Arial8Font, speaker, { 160 + 1, 205 + 1 }, 13, 0, ColorLerp(SPEAKER_COLOR, BLACK, 0.8f));
+					DrawTextEx(Arial8Font, speaker, { 161, 206 }, 13, 0, SPEAKER_SHADOW_COLOR);
 					DrawTextEx(Arial8Font, speaker, { 160, 205 }, 13, 0, SPEAKER_COLOR);
-
-					DrawScriptParagraph(CurrentScript, ScriptParagraphIndex, TEXT_AREA, 7, TEXT_COLOR, TEXT_SHADOW_COLOR, time);
+					DrawScriptParagraph(CurrentScript, ScriptParagraphIndex, { 160, 220, 222, 46 }, 7, TEXT_COLOR, TEXT_SHADOW_COLOR, time);
 
 					bool advance = interactInput and mode == Mode_Normal;
 					if (advance)
