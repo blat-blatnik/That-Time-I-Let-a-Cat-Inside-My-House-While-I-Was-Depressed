@@ -33,7 +33,7 @@ Now, though, you're going out for yourself.
 
 Just short, brisk walks around the block, but they do make a difference.
 
-It feels as though colour has reentered your life.
+It feels as though colour has reentered your life.{sethealth 100}
 
 The soft sing-song sound of birds drifts dreamily through your half-open bedroom window, waking you gently.
 
@@ -55,7 +55,7 @@ You scan your room for any sign of him, but are interrupted by a strange noise c
 
 Scrrrrk... scrrrrk...
 
-[Cat]
+[Pizza]
 {sound s5-meow.ogg 0.7 0.9}Mrrrowwwww
 
 [Narrator]
