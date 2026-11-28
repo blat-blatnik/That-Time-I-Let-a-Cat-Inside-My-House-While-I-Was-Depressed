@@ -248,6 +248,31 @@ void ExecuteScriptCommand(const char* commandAndParams)
 
 // Game
 
+Rectangle GetPlayerInteractHitbox(Player player)
+{
+	switch (player.facing)
+	{
+		case Facing_Up: return { player.position.x, player.position.y + 1.0f * TILE_SIZE, TILE_SIZE, 0.6f * TILE_SIZE };
+		case Facing_Down: return { player.position.x, player.position.y + 1.9f * TILE_SIZE, TILE_SIZE, 0.7f * TILE_SIZE };
+		case Facing_Left: return { player.position.x - 0.6f * TILE_SIZE, player.position.y + 1.0f * TILE_SIZE, 0.6f * TILE_SIZE, 1.0f * TILE_SIZE };
+		case Facing_Right: return { player.position.x + 1.0f * TILE_SIZE, player.position.y + 1.0f * TILE_SIZE, 0.6f * TILE_SIZE, 1.0f * TILE_SIZE };
+	}
+	return {};
+}
+void GetPlayerAttackCircle(Player player, Vector2* center, float* radius)
+{
+	Vector2 playerCenter = { player.position.x + PLAYER_WIDTH_IN_TILES * TILE_SIZE / 2, player.position.y + PLAYER_HEIGHT_IN_TILES * TILE_SIZE / 2 };
+	Vector2 attackOffset = {};
+	switch (player.facing)
+	{
+		case Facing_Up: attackOffset = { +0, -4 }; *radius = 20; break;
+		case Facing_Down: attackOffset = { +0, +4 }; *radius = 20; break;
+		case Facing_Left: attackOffset = { -8, +0 }; *radius = 17; break;
+		case Facing_Right: attackOffset = { +8, +0 }; *radius = 17; break;
+	}
+	*center = playerCenter + attackOffset;
+}
+
 void GameLoop()
 {
 	if (IsKeyPressed(KEY_ENTER) && IsKeyDown(KEY_LEFT_ALT))
@@ -422,17 +447,9 @@ void GameLoop()
 			float attackT = ClipTime(&clip, PLAYER_ATTACK_DAMAGE_TIME);
 			if (attackT > 0)
 			{
-				Vector2 playerCenter = { player->position.x + PLAYER_WIDTH_IN_TILES * TILE_SIZE / 2, player->position.y + PLAYER_HEIGHT_IN_TILES * TILE_SIZE / 2 };
-				Vector2 attackOffset = {};
-				float attackRadius = 0;
-				switch (player->facing)
-				{
-					case Facing_Up: attackOffset = { +0, -4 }; attackRadius = 20; break;
-					case Facing_Down: attackOffset = { +0, +4 }; attackRadius = 20; break;
-					case Facing_Left: attackOffset = { -8, +0 }; attackRadius = 17; break;
-					case Facing_Right: attackOffset = { +8, +0 }; attackRadius = 17; break;
-				}
-				Vector2 attackCenter = playerCenter + attackOffset;
+				Vector2 attackCenter;
+				float attackRadius;
+				GetPlayerAttackCircle(*player, &attackCenter, &attackRadius);
 
 				for (int ghostIndex = 0; ghostIndex < gameState.numGhosts; ghostIndex++)
 				{
@@ -464,14 +481,7 @@ void GameLoop()
 		}
 		else if (interactInput) // Interact!
 		{
-			Rectangle hitbox = {};
-			switch (player->facing)
-			{
-				case Facing_Up: hitbox = { player->position.x, player->position.y + 0.2f * TILE_SIZE, TILE_SIZE, 0.8f * TILE_SIZE }; break;
-				case Facing_Down: hitbox = { player->position.x, player->position.y + 1.5f * TILE_SIZE, TILE_SIZE, 1.0f * TILE_SIZE }; break;
-				case Facing_Left: hitbox = { player->position.x - 0.5f * TILE_SIZE, player->position.y, 0.8f * TILE_SIZE, 1.8f * TILE_SIZE }; break;
-				case Facing_Right: hitbox = { player->position.x + 0.5f * TILE_SIZE, player->position.y, 0.8f * TILE_SIZE, 1.8f * TILE_SIZE }; break;
-			}
+			Rectangle hitbox = GetPlayerInteractHitbox(*player);
 			Vector2 hitboxCenter = { hitbox.x + hitbox.width / 2, hitbox.y + hitbox.height / 2 };
 			int minTileX = (int)floorf(hitbox.x / TILE_SIZE);
 			int minTileY = (int)floorf(hitbox.y / TILE_SIZE);
@@ -835,19 +845,16 @@ void GameLoop()
 				float attackT = ClipTime(&clip, PLAYER_ATTACK_DAMAGE_TIME);
 				if (attackT > 0)
 				{
-					Vector2 playerCenter = { player.position.x + PLAYER_WIDTH_IN_TILES * TILE_SIZE / 2, player.position.y + PLAYER_HEIGHT_IN_TILES * TILE_SIZE / 2 };
-					Vector2 attackOffset = {};
-					float attackRadius = 0;
-					switch (player.facing)
-					{
-						case Facing_Up: attackOffset = { +0, -4 }; attackRadius = 20; break;
-						case Facing_Down: attackOffset = { +0, +4 }; attackRadius = 20; break;
-						case Facing_Left: attackOffset = { -8, +0 }; attackRadius = 17; break;
-						case Facing_Right: attackOffset = { +8, +0 }; attackRadius = 17; break;
-					}
-					Vector2 attackCenter = playerCenter + attackOffset;
+					Vector2 attackCenter;
+					float attackRadius;
+					GetPlayerAttackCircle(player, &attackCenter, &attackRadius);
 					DrawCircleV(attackCenter, attackRadius, ColorAlpha(RED, 0.5f));
 				}
+			}
+			else if (gameState.numGhosts == 0) // Draw interaction hitbox.
+			{
+				Rectangle hitbox = GetPlayerInteractHitbox(player);
+				DrawRectangleRec(hitbox, ColorAlpha(GREEN, 0.3f));
 			}
 			#endif
 
