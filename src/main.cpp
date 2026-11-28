@@ -11,7 +11,7 @@
 #define PLAYER_WIDTH_IN_TILES 1 // in tiles
 #define PLAYER_HEIGHT_IN_TILES 2 // in tiles
 
-static const char* collisionFile ="collision.bin";
+static const char* collisionFile = "collision.bin";
 
 #define FIXED_SIZE Vector2{ FIXED_WIDTH, FIXED_HEIGHT }
 
@@ -417,6 +417,7 @@ void GameLoop()
 
 			player->attackTime += GetFrameTime();
 			ClipContext clip = { player->attackTime };
+			[[maybe_unused]]
 			float windupT = ClipTime(&clip, PLAYER_ATTACK_WINDUP_TIME);
 			float attackT = ClipTime(&clip, PLAYER_ATTACK_DAMAGE_TIME);
 			if (attackT > 0)
@@ -485,7 +486,7 @@ void GameLoop()
 					for (int i = 0; i < arrLength(gameState.level.events); i++)
 					{
 						Event* event = &gameState.level.events[i];
-						if (event->cellX == tileX and event->cellY == tileY and event->scriptName[0] != '\0')
+						if ((int)event->cellX == tileX and (int)event->cellY == tileY and event->scriptName[0] != '\0')
 						{
 							Vector2 eventCenter = { ((float)event->cellX + 0.5f) * TILE_SIZE, ((float)event->cellY + 0.5f) * TILE_SIZE };
 							float distance = Vector2Distance(hitboxCenter, eventCenter);
@@ -500,7 +501,6 @@ void GameLoop()
 			}
 			if (closestEvent)
 			{
-				const char* scriptName = closestEvent->scriptName;
 				CurrentScript = GetScript(closestEvent->scriptName);
 				ScriptParagraphIndex = 0;
 				ScriptParagraphTime = 0;
@@ -517,6 +517,7 @@ void GameLoop()
 			{
 				ghost->attackTime += GetFrameTime();
 				ClipContext clip = { ghost->attackTime };
+				[[maybe_unused]]
 				float windupT = ClipTime(&clip, GHOST_ATTACK_WINDUP_TIME);
 				float attackT = ClipTime(&clip, GHOST_ATTACK_DAMAGE_TIME);
 				float winddownT = ClipTime(&clip, GHOST_ATTACK_WINDDOWN_TIME);
@@ -829,6 +830,7 @@ void GameLoop()
 			if (player.attackTime)
 			{
 				ClipContext clip = { player.attackTime };
+				[[maybe_unused]]
 				float windupT = ClipTime(&clip, PLAYER_ATTACK_WINDUP_TIME);
 				float attackT = ClipTime(&clip, PLAYER_ATTACK_DAMAGE_TIME);
 				if (attackT > 0)
@@ -864,7 +866,6 @@ void GameLoop()
 				Ghost ghost = gameState.ghosts[ghostIndex];
 				if (ghost.attackTime > 0)
 				{
-					float animationFPS = 20;
 					float frameT = Clamp(ghost.attackTime / (GHOST_ATTACK_WINDUP_TIME + GHOST_ATTACK_DAMAGE_TIME + GHOST_ATTACK_WINDDOWN_TIME), 0, 1);
 					int frame = ClampInt((int)(frameT * 9), 0, 9);
 					int offset = 48 + 48 * frame;
@@ -872,6 +873,7 @@ void GameLoop()
 
 					ClipContext clip = { ghost.attackTime };
 					float windupT = ClipTime(&clip, GHOST_ATTACK_WINDUP_TIME);
+					[[maybe_unused]]
 					float attackT = ClipTime(&clip, GHOST_ATTACK_DAMAGE_TIME);
 					float winddownT = ClipTime(&clip, GHOST_ATTACK_WINDDOWN_TIME);
 					
@@ -1082,9 +1084,9 @@ void GameLoop()
 		{
 			DrawTextureEx(Tilemap, {}, 0, 4,WHITE);
 			{// draw collision bound
-				for (uint32_t y = 0; y < Tilemap.height/16; y++)
+				for (int y = 0; y < Tilemap.height/16; y++)
 				{
-					for (uint32_t x = 0; x < Tilemap.width/16; x++)
+					for (int x = 0; x < Tilemap.width/16; x++)
 					{
 						if (gameState.collision[x+y*Tilemap.width/16])
 						{
@@ -1299,21 +1301,24 @@ void GameLoop()
 			if (IsKeyPressed(KEY_DOWN)) dy++;
 			if (dx != 0 or dy != 0)
 			{
+				int width = grid->width;
+				int height = grid->height;
+				int layers = grid->layers;
 				GridTile* dstTiles = grid->tiles;
-				GridTile* srcTiles = (GridTile*)MemAlloc(grid->width * grid->height * grid->layers * sizeof(GridTile));
-				memcpy(srcTiles, dstTiles, grid->width * grid->height * grid->layers * sizeof(GridTile));
-				for (int layer = 0; layer < grid->layers; layer++)
+				GridTile* srcTiles = (GridTile*)MemAlloc(width * height * layers * sizeof(GridTile));
+				memcpy(srcTiles, dstTiles, width * height * layers * sizeof(GridTile));
+				for (int layer = 0; layer < layers; layer++)
 				{
-					for (int dstY = 0; dstY < grid->height; dstY++)
+					for (int dstY = 0; dstY < height; dstY++)
 					{
-						for (int dstX = 0; dstX < grid->width; dstX++)
+						for (int dstX = 0; dstX < width; dstX++)
 						{
 							int srcY = dstY - dy;
 							int srcX = dstX - dx;
 							GridTile tile = {};
-							if (srcX >= 0 and srcX < grid->width and srcY >= 0 and srcY < grid->height)
-								tile = srcTiles[layer * grid->width * grid->height + srcY * grid->width + srcX];
-							dstTiles[layer * grid->width * grid->height + dstY * grid->width + dstX] = tile;
+							if (srcX >= 0 and srcX < width and srcY >= 0 and srcY < height)
+								tile = srcTiles[layer * width * height + srcY * width + srcX];
+							dstTiles[layer * width * height + dstY * width + dstX] = tile;
 						}
 					}
 				}
@@ -1407,21 +1412,21 @@ static bool initalizeLevel(Level* level)
 	level->grid = initializeGrid(480 / 16 + 1, 270 / 16 + 1, 2);
 	return true;
 }
-static bool initializeGameState(GameState* gameState)
+static bool initializeGameState(GameState* state)
 {
-	bool success = gameState != nullptr;
+	bool success = state != nullptr;
 	if (success)
 	{
-		if (!loadLevel(currentLevelName,gameState))
+		if (!loadLevel(currentLevelName, state))
 		{
-			initalizeLevel(&gameState->level);
+			initalizeLevel(&state->level);
 		}
-		if (gameState->collision==nullptr)
+		if (state->collision==nullptr)
 		{
-			if (!loadCollision(collisionFile, &Tilemap,&gameState->collision))
+			if (!loadCollision(collisionFile, &Tilemap,&state->collision))
 			{
-				gameState->collision= (uint8_t*)malloc(Tilemap.width/16*Tilemap.height/16);
-				memset(gameState->collision,0,Tilemap.width/16*Tilemap.height/16);
+				state->collision= (uint8_t*)malloc(Tilemap.width/16*Tilemap.height/16);
+				memset(state->collision,0,Tilemap.width/16*Tilemap.height/16);
 			}
 		}
 		
